@@ -8,7 +8,6 @@ This is the GitLab repository for COMP3620/6320 Assignment 1. To get started:
    repo. The files we expect you to change are the following:
    - `a_star_search.py`
    - `brfs_search.py`
-   - `eval_function.results.md`
    - `heuristics.py`
    - `ids_search.py`
    - `minimax_agent.py`
