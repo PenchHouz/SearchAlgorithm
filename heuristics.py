@@ -66,6 +66,7 @@ def bird_counting_heuristic(state: State,
     heuristic_value = 0
 
     """ *** YOUR CODE HERE *** """
+    heuristic_value += len(yellow_birds)
 
     return heuristic_value
 
@@ -77,10 +78,10 @@ def every_bird_heuristic(state: State,
                          problem: MultiplePositionSearchProblem) -> float:
     position, yellow_birds = state
     heuristic_value = 0
-
     """ *** YOUR CODE HERE *** """
 
-    return heuristic_value
 
+    #return heuristic_value/len(yellow_birds)
+    return heuristic_value
 
 every_bird = every_bird_heuristic

@@ -23,41 +23,49 @@ def solve(problem: SearchProblem, heuristic: Callable) -> List[str]:
     """
     i = 0
     Nextnodes = PriorityQueue()
-    stackstate = [problem.get_initial_state()]
+    stackstate = problem.get_initial_state()
     actions = []
     start = False
     lowerbound = None
-    recording = [problem.get_initial_state()]
+    #recording = [problem.get_initial_state()]
     temp = {}
+    temp[problem.get_initial_state()] = ([],0)
     while not Nextnodes.is_empty() or not start:
-        if not start:
-            cost = 0
-        else:
-            cost = problem.get_cost_of_actions(actions)
-        if cost < 100:
-            nextState = problem.get_successors(stackstate[-1])
-            for states in nextState:
-                if states[0] not in recording:
-                    currentaction = actions.copy()
-                    currentaction.append(states[1])
-                    if states[0] not in temp:
-                        temp[states[0]] = currentaction
-                    if problem.goal_test(states[0]):
-                        return currentaction
-                    if not start:
-                        lowerbound = (currentaction, problem.get_cost_of_actions(currentaction) + heuristic(states[0], problem))
-                        start = True
-                    elif lowerbound[-1] > problem.get_cost_of_actions(currentaction) + heuristic(states[0], problem):
-                        lowerbound = (currentaction, problem.get_cost_of_actions(currentaction) + heuristic(states[0], problem))
-                    #if not states[0] in recording :#or problem.get_cost_of_actions(currentaction) + heuristic(states[0],problem) < recording[states[0]]:
-                    if not Nextnodes.find(lambda x: x == states[0]):
-                        # recording[states] = problem.get_cost_of_actions(currentaction)+heuristic(states[0])<recording[states]
-                        #newinput = [states[0], currentaction,problem.get_cost_of_actions(currentaction) + heuristic(states[0],problem)]
-                        Nextnodes.push(states[0], problem.get_cost_of_actions(currentaction) + heuristic(states[0],problem))
+        #if not start:
+         #   cost = 0
+        #else:
+        #    cost = problem.get_cost_of_actions(actions)
+        #if cost < 261:
+        nextState = problem.get_successors(stackstate)
+        #gs = problem.get_cost_of_actions(actions)+1
+        gs = temp[stackstate][1] + 1
+        for states in nextState:
+            #currentaction = actions.copy()
+            if problem.goal_test(states[0]):
+                temp[stackstate][0].append(states[1])
+                return temp[stackstate][0]
+            if states[0] not in temp:
+                hs = gs + heuristic(states[0], problem)
+                currentaction = temp[stackstate][0].copy()
+                currentaction.append(states[1])
+
+                temp[states[0]] = (currentaction,gs)
+                #if states[0] not in temp:
+                   # temp[states[0]] = currentaction
+                if not start:
+                    lowerbound = (currentaction, hs)
+                    start = True
+                elif lowerbound[-1] > hs:
+                    lowerbound = (currentaction, hs)
+                #if not states[0] in recording :#or problem.get_cost_of_actions(currentaction) + heuristic(states[0],problem) < recording[states[0]]:
+                #if not Nextnodes.find(lambda x: x == states[0]):
+                    # recording[states] = problem.get_cost_of_actions(currentaction)+heuristic(states[0])<recording[states]
+                    #newinput = [states[0], currentaction,problem.get_cost_of_actions(currentaction) + heuristic(states[0],problem)]
+                Nextnodes.push(states[0], hs)
         nexts = Nextnodes.pop()
-        recording.append(nexts)
-        actions = temp[nexts]
-        stackstate = [nexts]
+        #recording.append(nexts)
+        #actions = temp[nexts]
+        stackstate = nexts
         #movebruch
 
     return lowerbound[0]
