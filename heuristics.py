@@ -15,6 +15,7 @@
 """
 
 from typing import Tuple
+from frontiers import PriorityQueue
 
 from search_problems import (MultiplePositionSearchProblem,
                              PositionSearchProblem)
@@ -79,24 +80,53 @@ def every_bird_heuristic(state: State,
     position, yellow_birds = state
     heuristic_value = 0
     """ *** YOUR CODE HERE *** """
+    orders = PriorityQueue()
+    distances = {}
+    for bird1 in yellow_birds:
+        distances[(position, bird1)] = problem.maze_distance(position, bird1)
+        orders.push(bird1, distances[(position, bird1)])
+    if len(yellow_birds) > 7:
+        cosiderbird = []
+        i = 0
+        while i < 4:
+            cosiderbird.append(orders.pop())
+            i+=1
+        fars = len(yellow_birds)
+        while fars > i+3:
+            orders.pop()
+            fars-=1
+        #cosiderbird.append(orders.pop())
+        cosiderbird.append(orders.pop())
+        cosiderbird.append(orders.pop())
+        cosiderbird.append(orders.pop())
+        yellow_birds = cosiderbird
+    for bird1 in yellow_birds:
+        for bird2 in yellow_birds:
+            if bird1 != bird2 and (bird2, bird1) not in distances:
+                distances[(bird1, bird2)] = problem.maze_distance(bird1, bird2)
 
-    def backtrack(state, yellow_birds, problem, visited, path_length):
+
+    def backtrack(state, yellow_birds, problem, visited, path_length, distances):
         if len(visited) == len(yellow_birds):
             return path_length
-
         min_length = float('inf')
         for bird in yellow_birds:
             if bird not in visited:
+                if len(visited) == 0:
+                    new_path_length = distances[(state, bird)]
+                else:
+                    try:
+                        new_path_length = distances[(visited[-1], bird)] + path_length
+                    except  KeyError:
+                        new_path_length = distances[(bird, visited[-1])] + path_length
                 new_visited = visited.copy()
-                new_visited.add(bird)
-                new_path_length = problem.maze_distance(state, bird) + path_length
-                length = backtrack(state, yellow_birds,  problem, new_visited, new_path_length)
+                new_visited.append(bird)
+                length = backtrack(state, yellow_birds, problem, new_visited, new_path_length, distances)
                 min_length = min(min_length, length)
 
         return min_length
 
-
-    heuristic_value = backtrack(position,yellow_birds, problem, set(), 0)
+    heuristic_value = backtrack(position, yellow_birds, problem, [], 0, distances)
 
     return heuristic_value
 
