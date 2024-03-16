@@ -7,9 +7,9 @@
 """
     Enter your details below:
 
-    Name:
-    Student ID:
-    Email:
+    Name:Zhiyuan Hou
+    Student ID:u7709316
+    Email:u7709316@anu.edu.au
 """
 
 from typing import Tuple
@@ -40,10 +40,8 @@ class MinimaxAgent(Agent):
                     -> number
         """
         player, red_pos, black_pos, yellow_birds, score, yb_score = state
-
-        # *** YOUR CODE GOES HERE ***
-
         return score
+        # *** YOUR CODE GOES HERE ***
 
     def maximize(self, problem: AdversarialSearchProblem, state: State,
                  current_depth: int, alpha=float('-inf'), beta=float('inf')) -> Tuple[float, str]:
@@ -51,8 +49,34 @@ class MinimaxAgent(Agent):
             The alpha and beta parameters can be ignored if you are
             implementing minimax without alpha-beta pruning.
         """
+        if current_depth == self.depth:
+            return (self.evaluation(problem,state),Directions.STOP)
+        nextMove = problem.get_successors(state)
+        maxstate = None
+        for move in nextMove:
+            states = move[0]
+            player, red_pos, black_pos, yellow_birds, score, yb_score = states
+            actions = move[1]
+            if red_pos == black_pos:
+                gets = (score,actions)
+            else:
+                gets = self.minimize(problem,states,current_depth+1,alpha,beta)
+            thisNode =(gets[0],actions)
+            if maxstate==None or maxstate[0]<gets[0]:
+                maxstate = thisNode
+            if beta <= maxstate[0]:
+                return (beta,Directions.STOP)
+            alpha = max(maxstate[0],alpha)
 
-        raise_not_defined()  # Remove this line once you finished your implementation
+        return maxstate
+
+
+
+
+
+
+
+  # Remove this line once you finished your implementation
         # *** YOUR CODE GOES HERE ***
 
     def minimize(self, problem: AdversarialSearchProblem, state: State,
@@ -61,9 +85,26 @@ class MinimaxAgent(Agent):
             The alpha and beta parameters can be ignored if you are
             implementing minimax without alpha-beta pruning.
         """
+        if current_depth == self.depth:
+            return (self.evaluation(problem,state),Directions.STOP)
+        nextMove = problem.get_successors(state)
+        minstate = None
+        for move in nextMove:
+            states = move[0]
+            player, red_pos, black_pos, yellow_birds, score, yb_score = states
+            actions = move[1]
+            if red_pos == black_pos:
+                gets = (score,actions)
+            else:
+                gets = self.maximize(problem,states,current_depth+1,alpha,beta)
+            thisNode =(gets[0],actions)
+            if minstate==None or minstate[0]>gets[0]:
+                minstate = thisNode
+            if alpha >= minstate[0]:
+                return (alpha,Directions.STOP)
+            beta = min(beta, minstate[0])
+        return minstate
 
-        raise_not_defined()  # Remove this line once you finished your implementation
-        # *** YOUR CODE GOES HERE ***
 
     def get_action(self, game_state):
         """ This method is called by the system to solicit an action from
