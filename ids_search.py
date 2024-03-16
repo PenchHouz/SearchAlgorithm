@@ -34,7 +34,7 @@ def solve(problem: SearchProblem) -> List[str]:
             if i < maxDeep:
                 for states in nextState:
                     if findleaf:
-                        break;
+                        break
                     if states[0] not in recordstate or recordstate[states[0]] > (
                             problem.get_cost_of_actions(stackaction.contents) + 1):
                         findleaf = True

@@ -80,8 +80,24 @@ def every_bird_heuristic(state: State,
     heuristic_value = 0
     """ *** YOUR CODE HERE *** """
 
+    def backtrack(state, yellow_birds, problem, visited, path_length):
+        if len(visited) == len(yellow_birds):
+            return path_length
 
-    #return heuristic_value/len(yellow_birds)
+        min_length = float('inf')
+        for bird in yellow_birds:
+            if bird not in visited:
+                new_visited = visited.copy()
+                new_visited.add(bird)
+                new_path_length = problem.maze_distance(state, bird) + path_length
+                length = backtrack(state, yellow_birds,  problem, new_visited, new_path_length)
+                min_length = min(min_length, length)
+
+        return min_length
+
+
+    heuristic_value = backtrack(position,yellow_birds, problem, set(), 0)
+
     return heuristic_value
 
 every_bird = every_bird_heuristic
