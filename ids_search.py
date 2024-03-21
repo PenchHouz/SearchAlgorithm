@@ -8,6 +8,7 @@
 
 from typing import List
 from frontiers import Stack
+from game_engine import state
 from game_engine.util import raise_not_defined
 from search_problems import SearchProblem
 
@@ -21,39 +22,33 @@ def solve(problem: SearchProblem) -> List[str]:
     WEST of the class Directions.
     """
     maxDeep = 1
-    stackstate = Stack()
-    stackstate.push(problem.get_initial_state())
-    stackaction = Stack()
-    recordstate = {}
-    recordstate[problem.get_initial_state()] = 0
-    while maxDeep < 101:
+    def DFS(currentDeeps,MaxDeeps,Visited,state,actions,problem):
+        if problem.goal_test(state):
+            return actions
+        if currentDeeps == MaxDeeps:
+            return None
+        currentDeeps+=1
+        FInd = []
+        Nextstate = problem.get_successors(state)
+        for nextstate in Nextstate:
+            if nextstate[0] not in Visited:
+                NewVisited=Visited.copy()
+                Newactions = actions.copy()
+                NewVisited.append(nextstate[0])
+                Newactions.append(nextstate[1])
+                Finds = DFS(currentDeeps,MaxDeeps,NewVisited,nextstate[0],Newactions,problem)
+                if Finds is not None:
+                    FInd.append(Finds)
+        if len(FInd) != 0:
+            return FInd[0]
+        else:
+            return None
+    while True:
         i = 0
-        while not stackstate.is_empty():
-            nextState = problem.get_successors(stackstate.peek())
-            findleaf = False
-            if i < maxDeep:
-                for states in nextState:
-                    if findleaf:
-                        break
-                    if states[0] not in recordstate or recordstate[states[0]] > (
-                            problem.get_cost_of_actions(stackaction.contents) + 1):
-                        findleaf = True
-                        stackstate.push(states[0])
-                        stackaction.push(states[1])
-                        i += 1
-                        recordstate[states[0]] = problem.get_cost_of_actions(stackaction.contents)
-                        if problem.goal_test(states[0]):
-                            return stackaction.contents
-            if not findleaf:
-                stackstate.pop()
-                if not stackaction.is_empty():
-                    stackaction.pop()
-                i -= 1
-        maxDeep += 1
-        stackstate.push(problem.get_initial_state())
-        recordstate = {}
-        recordstate[problem.get_initial_state()] = 0
-
+        Actions = DFS(i,maxDeep,[problem.get_initial_state()],problem.get_initial_state(),[],problem)
+        if Actions is not None:
+            return Actions
+        maxDeep+=1
 
     # Remove this line when you have implemented Iterative Deepening Depth First Search
     # *** YOUR CODE HERE ***
