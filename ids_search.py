@@ -1,9 +1,9 @@
 """
     Enter your details below:
 
-    Name:
-    Student ID:
-    Email:
+    Name:Zhiyuan Hou
+    Student ID:U7709316
+    Email:u7709316@anu.edu.au
 """
 
 from typing import List
