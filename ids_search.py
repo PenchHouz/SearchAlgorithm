@@ -24,11 +24,12 @@ def solve(problem: SearchProblem) -> List[str]:
     maxDeep = 1
     def DFS(currentDeeps,MaxDeeps,Visited,state,actions,problem):
         if problem.goal_test(state):
-            return actions
+            return actions,True
         if currentDeeps == MaxDeeps:
-            return None
+            return actions,False
         currentDeeps+=1
-        FInd = []
+        FInd = None
+        FInds = False
         Nextstate = problem.get_successors(state)
         for nextstate in Nextstate:
             if nextstate[0] not in Visited:
@@ -36,19 +37,20 @@ def solve(problem: SearchProblem) -> List[str]:
                 Newactions = actions.copy()
                 NewVisited.append(nextstate[0])
                 Newactions.append(nextstate[1])
-                Finds = DFS(currentDeeps,MaxDeeps,NewVisited,nextstate[0],Newactions,problem)
-                if Finds is not None:
-                    FInd.append(Finds)
-        if len(FInd) != 0:
-            return FInd[0]
-        else:
-            return None
-    while True:
-        i = 0
-        Actions = DFS(i,maxDeep,[problem.get_initial_state()],problem.get_initial_state(),[],problem)
-        if Actions is not None:
-            return Actions
+                FIndss,Find = DFS(currentDeeps,MaxDeeps,NewVisited,nextstate[0],Newactions,problem)
+                if Find:
+                    FInds = True
+                    FInd = FIndss
+                if not FInds:
+                    FInd = FIndss
+        return FInd,FInds
+    Actions = None
+    while maxDeep<=problem.get_height()*problem.get_width():
+        Actions,Find = DFS(0,maxDeep,[problem.get_initial_state()],problem.get_initial_state(),[],problem)
+        if Find:
+            break
         maxDeep+=1
+    return Actions
 
     # Remove this line when you have implemented Iterative Deepening Depth First Search
     # *** YOUR CODE HERE ***
